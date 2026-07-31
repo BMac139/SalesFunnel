@@ -1,5 +1,7 @@
 # Amoeba TSC Sales Pipeline Tracker — Rebuild Notes for Claude Code
 
+> **Note (v2.0+):** this file documents the *original* Cowork-artifact version of the tool. The ClickUp field mappings, stage/status model, and brand pack below are still accurate and are the source of truth for those. The "two Cowork-only bridge functions" section is not — as of v2.0 the tool runs as a published claude.ai Artifact instead, with a different (currently stubbed) data-access architecture. See [CLAUDE.md](../CLAUDE.md) for the current one.
+
 Hand this file and `Amoeba-Sales-Pipeline-Tracker-source.html` to Claude Code together. The HTML is the full working source of the tool as it currently runs; this file explains the parts that are specific to the Cowork environment it was built in, so they can be swapped for standalone equivalents.
 
 ## What this is

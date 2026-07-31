@@ -142,14 +142,7 @@
   footer.foot a{ color:var(--green); }
 
   .callout{ padding:12px 14px; border-radius:10px; font-size:12.5px; background:var(--lime-soft); color:var(--green-dark); border:1px dashed #cfe0d6; margin-bottom:16px; }
-
-  /* Summary tab */
-  .summary-card{ padding:22px 24px; margin-bottom:22px; }
-  .summary-card .head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px; }
-  .summary-card h2{ margin:0; font-size:15px; color:var(--green-dark); }
-  .summary-card .meta{ font-size:11.5px; color:var(--muted); }
-  .summary-text{ font-size:14.5px; color:var(--ink); white-space:pre-wrap; }
-  .summary-loading{ color:var(--muted); font-style:italic; }
+  .callout code{ background:rgba(31,74,63,.08); padding:1px 5px; border-radius:4px; }
 
   /* Kanban */
   .kanban-board{ display:flex; gap:12px; overflow-x:auto; padding-bottom:10px; }
@@ -170,19 +163,6 @@
   .kcard .tag{ background:var(--lime-soft); color:var(--green-dark); font-size:9.5px; padding:1px 6px; border-radius:10px; }
   .kcard .prio{ width:7px; height:7px; border-radius:50%; display:inline-block; }
   .kanban-empty{ text-align:center; color:var(--muted); font-size:11.5px; padding:16px 4px; }
-
-  /* Chat */
-  .chat-wrap{ display:flex; flex-direction:column; height:64vh; }
-  .chat-thread{ flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
-  .msg{ max-width:78%; padding:10px 14px; border-radius:12px; font-size:13.5px; white-space:pre-wrap; }
-  .msg-user{ align-self:flex-end; background:var(--green); color:#fff; border-bottom-right-radius:3px; }
-  .msg-ai{ align-self:flex-start; background:var(--bg-soft); color:var(--ink); border:1px solid var(--line); border-bottom-left-radius:3px; }
-  .msg-ai.thinking{ color:var(--muted); font-style:italic; }
-  .chat-input-row{ display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); }
-  .chat-input-row input{ flex:1; border:1px solid var(--line); border-radius:8px; padding:10px 12px; font-size:13.5px; }
-  .quick-prompts{ display:flex; gap:8px; flex-wrap:wrap; padding:0 16px 12px; }
-  .chip{ border:1px solid var(--line); background:#fff; border-radius:20px; padding:6px 12px; font-size:11.5px; color:var(--green); cursor:pointer; }
-  .chip:hover{ background:var(--lime-soft); }
 </style>
 </head>
 <body>
@@ -207,10 +187,15 @@
   <button data-tab="summary" class="active">Overall Summary</button>
   <button data-tab="kanban">Kanban</button>
   <button data-tab="reports">Reports &amp; Charts</button>
-  <button data-tab="chat">Ask Claude</button>
 </nav>
 
 <div class="wrap">
+
+  <div class="callout">
+    ClickUp sync isn't wired up in this build yet — it's running as a published artifact rather than a Cowork
+    session, and the live data connection needs a verified claude.ai ClickUp connector before it can be turned on.
+    See <code>CLAUDE.md</code> for what's needed.
+  </div>
 
   <div class="progress-wrap" id="progressWrap">
     <span id="progressLabel">Syncing…</span>
@@ -256,17 +241,6 @@
       <div class="card kpi"><div class="label">Avg Deal Size</div><div class="value" id="kAvgDeal">–</div><div class="sub" id="kAvgDealSub">&nbsp;</div></div>
       <div class="card kpi"><div class="label">Win Rate</div><div class="value" id="kWinRate">–</div><div class="sub" id="kWinRateSub">&nbsp;</div></div>
       <div class="card kpi"><div class="label">Closed Last 90 Days</div><div class="value" id="kClosed90">–</div><div class="sub" id="kClosed90Sub">&nbsp;</div></div>
-    </div>
-
-    <div class="card summary-card">
-      <div class="head">
-        <h2>Weekly Pipeline Update</h2>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span class="meta" id="summaryMeta">Not generated yet</span>
-          <button class="btn btn-outline btn-sm" id="btnGenSummary">✨ Generate summary</button>
-        </div>
-      </div>
-      <div class="summary-text" id="summaryText">Click "Generate summary" to get an AI-written recap of pipeline movement, new opportunities, and recent ClickUp comments. Run "Sync stages" a few times over the coming week so there's history to compare against — the first summary will just be a snapshot of where things stand today.</div>
     </div>
   </section>
 
@@ -343,40 +317,22 @@
     </div>
   </section>
 
-  <!-- TAB 4: ASK CLAUDE -->
-  <section class="tabpanel" id="tab-chat">
-    <div class="card" style="overflow:hidden;">
-      <div class="chat-wrap">
-        <div class="chat-thread" id="chatThread">
-          <div class="msg msg-ai">Ask me anything about the pipeline — e.g. deal values, stalled opportunities, owner workload, or what's changed recently. I can only see data that's been synced, so run a stage/revenue sync first for the best answers.</div>
-        </div>
-        <div class="quick-prompts">
-          <button class="chip" data-q="What are my top 5 open deals by value?">Top 5 deals by value</button>
-          <button class="chip" data-q="Which open deals look stalled or at risk?">What's stalled?</button>
-          <button class="chip" data-q="Summarize what changed in the pipeline recently.">Recent changes</button>
-          <button class="chip" data-q="Which owner is carrying the most pipeline value?">Pipeline by owner</button>
-        </div>
-        <div class="chat-input-row">
-          <input type="text" id="chatInput" placeholder="Ask a question about your pipeline…">
-          <button class="btn btn-primary" id="chatSend">Send</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <footer class="foot">
     Amoeba TSC Sales Pipeline Tracker · synced from ClickUp list <strong>Sales Pipeline</strong> ·
     <a href="https://app.clickup.com/7273679/v/li/901202831250" target="_blank" rel="noopener">Open in ClickUp ↗</a>
-    · v1.0 · 2026-07-30
+    · v2.0 · 2026-07-30
   </footer>
 </div>
 
 <script>
 const LIST_ID = "901202831250";
-const CLICKUP_FILTER_TOOL = "mcp__1e9bcef8-5a59-4fe4-a5bb-9f3dbe9d7070__clickup_filter_tasks";
-const CLICKUP_TASK_TOOL = "mcp__1e9bcef8-5a59-4fe4-a5bb-9f3dbe9d7070__clickup_get_task";
-const CLICKUP_COMMENTS_TOOL = "mcp__1e9bcef8-5a59-4fe4-a5bb-9f3dbe9d7070__clickup_get_task_comments";
-const CLICKUP_LIST_TOOL = "mcp__1e9bcef8-5a59-4fe4-a5bb-9f3dbe9d7070__clickup_get_list";
+/* Placeholder tool names for the future live-sync wiring — not yet verified
+   against a real claude.ai ClickUp connector. See CLAUDE.md before filling
+   in callTool() below. */
+const CLICKUP_FILTER_TOOL = "clickup_filter_tasks";
+const CLICKUP_TASK_TOOL = "clickup_get_task";
+const CLICKUP_COMMENTS_TOOL = "clickup_get_task_comments";
+const CLICKUP_LIST_TOOL = "clickup_get_list";
 
 const SECONDARY_BOARD_DEFS = {
   existing: { label: 'Existing Customer Opportunities' },
@@ -432,9 +388,6 @@ let state = {
     existing: { listId: null, name:null, tasks: {}, statuses: [], lastSync: null },
     partner:  { listId: null, name:null, tasks: {}, statuses: [], lastSync: null },
   },
-  snapshots: [],       // [{ts, statuses:{id:status}}]
-  weeklySummary: null, // {text, weekKey, generatedAt, baselineTs, error}
-  chatHistory: [],     // [{role:'user'|'ai', text}]
 };
 
 const fmtMoney = (n, currency='ZAR') => {
@@ -456,31 +409,15 @@ const fmtDateTime = (ms) => {
   if (!ms) return '—';
   return new Date(Number(ms)).toLocaleString('en-ZA', {hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});
 };
-function isoWeekKey(d){
-  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const dayNum = (date.getUTCDay() + 6) % 7;
-  date.setUTCDate(date.getUTCDate() - dayNum + 3);
-  const firstThursday = new Date(Date.UTC(date.getUTCFullYear(),0,4));
-  const weekNum = 1 + Math.round(((date - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay()+6)%7)) / 7);
-  return `${date.getUTCFullYear()}-W${weekNum}`;
-}
-function uniq(arr){ return Array.from(new Set(arr)); }
-
+/* ClickUp live-sync data layer.
+   This build runs as a published claude.ai Artifact, not a Cowork session,
+   so there is no window.cowork bridge to call ClickUp through. Live sync
+   needs a verified claude.ai ClickUp connector (see CLAUDE.md) before this
+   can be wired to window.claude.mcp.callTool(...). Until then every call
+   here throws, and callers already surface that via their existing
+   try/catch + alert() handling. */
 async function callTool(name, args){
-  const r = await window.cowork.callMcpTool(name, args);
-  if (r.isError) throw new Error('Tool error: ' + JSON.stringify(r.content));
-  return r.structuredContent ?? JSON.parse(r.content[0].text);
-}
-async function askAI(prompt, data){
-  const res = await window.cowork.askClaude(prompt, data);
-  if (typeof res === 'string') return res;
-  if (res && typeof res.text === 'string') return res.text;
-  if (res && res.content){
-    if (typeof res.content === 'string') return res.content;
-    if (Array.isArray(res.content) && res.content[0] && res.content[0].text) return res.content[0].text;
-  }
-  if (res && res.structuredContent) return JSON.stringify(res.structuredContent);
-  return typeof res === 'object' ? JSON.stringify(res) : String(res);
+  throw new Error('ClickUp sync isn\'t wired up in this build yet — see CLAUDE.md for the connector setup this needs.');
 }
 
 function loadCache(){
@@ -491,9 +428,6 @@ function loadCache(){
     state.tasks = parsed.tasks || {};
     state.lastStageSync = parsed.lastStageSync || null;
     state.lastRevenueSync = parsed.lastRevenueSync || null;
-    state.snapshots = parsed.snapshots || [];
-    state.weeklySummary = parsed.weeklySummary || null;
-    state.chatHistory = parsed.chatHistory || [];
   }catch(e){ console.warn('cache load failed', e); }
   try{
     const raw2 = localStorage.getItem('amoeba_secondary_boards_v1');
@@ -517,9 +451,6 @@ function saveCache(){
       tasks: state.tasks,
       lastStageSync: state.lastStageSync,
       lastRevenueSync: state.lastRevenueSync,
-      snapshots: state.snapshots,
-      weeklySummary: state.weeklySummary,
-      chatHistory: state.chatHistory.slice(-24),
     }));
   }catch(e){ console.warn('cache save failed', e); }
 }
@@ -560,7 +491,6 @@ async function syncStages(){
     for (const id of Object.keys(state.tasks)) if (!liveIds.has(id)) delete state.tasks[id];
 
     state.lastStageSync = Date.now();
-    recordSnapshot();
     saveCache();
     setProgress(true, 'Done', 100);
   } catch(e){
@@ -571,28 +501,6 @@ async function syncStages(){
     btn.disabled = false;
     renderAll();
   }
-}
-
-function recordSnapshot(){
-  const now = Date.now();
-  const last = state.snapshots[state.snapshots.length - 1];
-  if (last && (now - last.ts) < 12*3600*1000) return; // at most one snapshot / 12h
-  const statuses = {};
-  for (const [id, t] of Object.entries(state.tasks)) statuses[id] = { status: t.status, name: t.name };
-  state.snapshots.push({ ts: now, statuses });
-  const cutoff = now - 60*24*3600*1000;
-  state.snapshots = state.snapshots.filter(s => s.ts >= cutoff);
-}
-
-function getBaselineSnapshot(){
-  const targetMin = Date.now() - 8.5*24*3600*1000;
-  const targetMax = Date.now() - 5.5*24*3600*1000;
-  const candidates = state.snapshots.filter(s => s.ts >= targetMin && s.ts <= targetMax);
-  if (candidates.length) return candidates[0];
-  // fall back to the oldest snapshot we have if it's at least 2 days old
-  const oldest = state.snapshots[0];
-  if (oldest && (Date.now() - oldest.ts) >= 2*24*3600*1000) return oldest;
-  return null;
 }
 
 function parseCustomFields(task){
@@ -745,151 +653,6 @@ function renderKPIs(filtered){
   const closed90 = filtered.filter(t => t.date_closed && Number(t.date_closed) >= cutoff);
   document.getElementById('kClosed90').textContent = closed90.length;
   document.getElementById('kClosed90Sub').textContent = closed90.length ? 'deals with an activity close date' : ' ';
-}
-
-/* ---------------- Weekly AI summary ---------------- */
-
-function computeDiff(baseline, currentTasks){
-  const base = baseline.statuses;
-  const newList = [], moveList = [], wonList = [], lostList = [];
-  for (const t of currentTasks){
-    const prev = base[t.id];
-    if (!prev){
-      newList.push({ name:t.name, custom_id:t.custom_id, stage: (STAGE_BY_KEY[t.status]||{}).label || t.status });
-      continue;
-    }
-    if (prev.status !== t.status){
-      const fromMeta = STAGE_BY_KEY[prev.status] || {};
-      const toMeta = STAGE_BY_KEY[t.status] || {};
-      moveList.push({ name:t.name, custom_id:t.custom_id, from: fromMeta.label||prev.status, to: toMeta.label||t.status });
-      if (toMeta.group === 'won' && fromMeta.group !== 'won') wonList.push({ name:t.name, custom_id:t.custom_id });
-      if (toMeta.group === 'lost' && fromMeta.group !== 'lost') lostList.push({ name:t.name, custom_id:t.custom_id });
-    }
-  }
-  return { newList, moveList, wonList, lostList,
-    newIds: newList.map(x=>x.custom_id), movedIds: moveList.map(x=>x.custom_id),
-    wonIds: wonList.map(x=>x.custom_id), lostIds: lostList.map(x=>x.custom_id) };
-}
-
-async function fetchRecentComments(taskIds, sinceTs){
-  const out = [];
-  const CONCURRENCY = 5;
-  const queue = taskIds.slice();
-  async function worker(){
-    while(queue.length){
-      const id = queue.shift();
-      try{
-        const res = await callTool(CLICKUP_COMMENTS_TOOL, { task_id: id });
-        const task = state.tasks[id] || {};
-        for (const c of (res.comments||[])){
-          if (sinceTs && Number(c.date) < sinceTs) continue;
-          out.push({ task: task.name || id, author: c.user ? c.user.username : 'unknown', text: (c.comment_text||'').slice(0,400), date: c.date });
-        }
-      }catch(e){ console.warn('comments failed for', id, e); }
-    }
-  }
-  await Promise.all(Array.from({length:CONCURRENCY}, worker));
-  return out.sort((a,b)=>Number(b.date)-Number(a.date)).slice(0,25);
-}
-
-function currentKpiSnapshot(){
-  const all = Object.values(state.tasks);
-  const metricField = currentMetricField();
-  const open = all.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='open');
-  const won = all.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='won');
-  const lost = all.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='lost');
-  const openValue = open.filter(t=>t[metricField]!=null).reduce((s,t)=>s+t[metricField],0);
-  return {
-    openOpportunities: open.length,
-    openPipelineValueZAR: openValue || null,
-    wonCount: won.length,
-    lostCount: lost.length,
-    winRatePct: (won.length+lost.length) ? Math.round(won.length/(won.length+lost.length)*100) : null,
-  };
-}
-
-function buildSummaryPrompt(hasBaseline){
-  if (hasBaseline){
-    return "You are a sales operations analyst writing a short weekly pipeline update for a sales leader at Amoeba TSC, a telecoms/tech managed services provider in South Africa. You are given one JSON object with: period (date range covered), kpis (current funnel snapshot), newOpportunities (deals added since last week), stageMoves (deals that changed stage, with from/to stage names), won and lost (deals that closed this week), and recentComments (recent ClickUp notes/comments on deals, with author and task name). Write a concise 4-7 sentence weekly update in plain prose — no bullet points, no markdown headers, no emoji. Cover: overall pipeline movement and momentum, notable new opportunities by name, any deals won or lost by name, and 1-2 concrete progress notes drawn from recentComments if relevant. Be specific with deal names and numbers where they are present in the data. Do not invent facts that aren't in the data — if a section is empty, say so briefly rather than skipping it.";
-  }
-  return "You are a sales operations analyst writing a short pipeline snapshot for a sales leader at Amoeba TSC, a telecoms/tech managed services provider in South Africa. You are given one JSON object with the current funnel KPIs, a sample of open opportunities, and recent ClickUp comments/notes. This is the first summary generated (there is no prior week to compare against yet), so write 3-5 sentences describing the current state of the pipeline and any notable near-term activity visible in the comments. Mention that week-over-week comparisons will be available once the tracker has been synced for about a week. Plain prose only — no bullet points, no markdown headers, no emoji.";
-}
-
-async function generateWeeklySummary(force){
-  if (!Object.keys(state.tasks).length){ alert('Run "Sync stages" first.'); return; }
-  const weekKey = isoWeekKey(new Date());
-  if (!force && state.weeklySummary && state.weeklySummary.weekKey === weekKey && !state.weeklySummary.error){
-    renderSummaryText();
-    return;
-  }
-  const btn = document.getElementById('btnGenSummary');
-  btn.disabled = true;
-  document.getElementById('summaryText').innerHTML = '<span class="summary-loading">Gathering pipeline changes and recent comments…</span>';
-  setProgress(true, 'Preparing weekly summary…', 5);
-  try{
-    const baseline = getBaselineSnapshot();
-    const currentTasks = Object.values(state.tasks);
-    let digest, candidateIds;
-    if (baseline){
-      const diff = computeDiff(baseline, currentTasks);
-      candidateIds = uniq([...diff.wonIds, ...diff.lostIds, ...diff.movedIds, ...diff.newIds]).slice(0,20);
-      if (candidateIds.length < 10){
-        const extra = currentTasks.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='open')
-          .sort((a,b)=>(b.projectRev||0)-(a.projectRev||0))
-          .map(t=>t.id).filter(id=>!candidateIds.includes(id));
-        candidateIds = candidateIds.concat(extra).slice(0,15);
-      }
-      setProgress(true, 'Fetching recent comments…', 40);
-      const comments = await fetchRecentComments(candidateIds, baseline.ts);
-      digest = {
-        period: { from: new Date(baseline.ts).toISOString(), to: new Date().toISOString() },
-        kpis: currentKpiSnapshot(),
-        newOpportunities: diff.newList.slice(0,15),
-        stageMoves: diff.moveList.slice(0,15),
-        won: diff.wonList, lost: diff.lostList,
-        recentComments: comments,
-      };
-    } else {
-      candidateIds = currentTasks.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='open')
-        .sort((a,b)=>(b.projectRev||0)-(a.projectRev||0)).slice(0,15).map(t=>t.id);
-      setProgress(true, 'Fetching recent comments…', 40);
-      const comments = await fetchRecentComments(candidateIds, Date.now() - 7*24*3600*1000);
-      digest = {
-        firstRun: true,
-        kpis: currentKpiSnapshot(),
-        openHighlights: currentTasks.filter(t=>(STAGE_BY_KEY[t.status]||{}).group==='open').slice(0,15)
-          .map(t=>({ name:t.name, stage:(STAGE_BY_KEY[t.status]||{}).label, value:t.projectRev||null, owner:t.oppLead||null })),
-        recentComments: comments,
-      };
-    }
-    setProgress(true, 'Writing summary…', 80);
-    const prompt = buildSummaryPrompt(!!baseline);
-    const text = await askAI(prompt, [digest]);
-    state.weeklySummary = { text, weekKey, generatedAt: Date.now(), baselineTs: baseline ? baseline.ts : null, error:false };
-    saveCache();
-    setProgress(true, 'Done', 100);
-  } catch(e){
-    console.error(e);
-    state.weeklySummary = { text: 'Could not generate a summary: ' + e.message, weekKey, generatedAt: Date.now(), error:true };
-  } finally {
-    setTimeout(()=>setProgress(false), 500);
-    btn.disabled = false;
-    renderSummaryText();
-  }
-}
-
-function renderSummaryText(){
-  const el = document.getElementById('summaryText');
-  const meta = document.getElementById('summaryMeta');
-  if (!state.weeklySummary){
-    meta.textContent = 'Not generated yet';
-    return;
-  }
-  el.textContent = state.weeklySummary.text;
-  const parts = [];
-  parts.push('Generated ' + fmtDateTime(state.weeklySummary.generatedAt));
-  if (state.weeklySummary.baselineTs) parts.push('comparing to ' + fmtDateTime(state.weeklySummary.baselineTs));
-  meta.textContent = parts.join(' · ');
 }
 
 /* ---------------- Charts (Reports tab) ---------------- */
@@ -1304,75 +1067,6 @@ function renderTable(filtered){
   }).render(container);
 }
 
-/* ---------------- Chat ---------------- */
-
-function chatDataPayload(){
-  return Object.values(state.tasks).map(t=>({
-    name: t.name, custom_id: t.custom_id,
-    stage: (STAGE_BY_KEY[t.status]||{}).label || t.status,
-    group: (STAGE_BY_KEY[t.status]||{}).group || null,
-    owner: t.oppLead || (t.assignees||[]).map(a=>a.username).join(', ') || null,
-    valueProjectZAR: t.projectRev ?? null,
-    valueAnnualZAR: t.annualRev ?? null,
-    probability1to5: t.probability ?? null,
-    segment: t.segment ?? null,
-    industry: t.industry ?? null,
-    oppType: t.oppType ?? null,
-    tags: (t.tags||[]).map(x=>x.name),
-    nextStep: t.nextStep ?? null,
-    nextStepDate: t.nextStepDate ?? null,
-    expectedClose: t.expectedClose ?? null,
-    dateClosed: t.date_closed ?? null,
-    url: t.url,
-  }));
-}
-
-function chatPreamble(){
-  return "You are a sales analytics assistant for Amoeba TSC's ClickUp sales pipeline (a telecoms/tech managed services provider in South Africa). You'll receive a JSON array of opportunity records with fields: name, custom_id, stage (ClickUp status label), group (open/won/lost/hold), owner, valueProjectZAR and valueAnnualZAR (South African Rand, may be null if not yet synced), probability1to5, segment, industry, oppType (product/opportunity type), tags, nextStep, nextStepDate, expectedClose, dateClosed, url. Answer the user's question using only this data. If a value needed to answer isn't present for enough records, say so plainly instead of guessing or inventing numbers. Keep answers to a short paragraph, or a short plain-text list only if the user explicitly asked for a list — no markdown headers, no bold, minimal formatting.";
-}
-
-function appendChatMessage(role, text){
-  const thread = document.getElementById('chatThread');
-  const div = document.createElement('div');
-  div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-ai');
-  div.textContent = text;
-  thread.appendChild(div);
-  thread.scrollTop = thread.scrollHeight;
-  return div;
-}
-
-function renderChatHistory(){
-  const thread = document.getElementById('chatThread');
-  thread.innerHTML = '<div class="msg msg-ai">Ask me anything about the pipeline — e.g. deal values, stalled opportunities, owner workload, or what\'s changed recently. I can only see data that\'s been synced, so run a stage/revenue sync first for the best answers.</div>';
-  for (const m of state.chatHistory) appendChatMessage(m.role, m.text);
-}
-
-async function sendChat(question){
-  if (!question || !question.trim()) return;
-  if (!Object.keys(state.tasks).length){ alert('Run "Sync stages" first so there\'s data to ask about.'); return; }
-  appendChatMessage('user', question);
-  state.chatHistory.push({ role:'user', text: question });
-  const thinkingEl = appendChatMessage('ai', 'Thinking…');
-  thinkingEl.classList.add('thinking');
-  document.getElementById('chatInput').value = '';
-  document.getElementById('chatSend').disabled = true;
-  try{
-    const recentHistory = state.chatHistory.slice(-6).map(m=> (m.role==='user'?'User: ':'Assistant: ') + m.text).join('\n');
-    const prompt = chatPreamble() + '\n\nRecent conversation:\n' + recentHistory + '\n\nAnswer the latest user question using the data provided.';
-    const data = chatDataPayload();
-    const answer = await askAI(prompt, data);
-    thinkingEl.textContent = answer;
-    thinkingEl.classList.remove('thinking');
-    state.chatHistory.push({ role:'ai', text: answer });
-    saveCache();
-  } catch(e){
-    thinkingEl.textContent = 'Sorry, I could not get an answer: ' + e.message;
-    thinkingEl.classList.remove('thinking');
-  } finally {
-    document.getElementById('chatSend').disabled = false;
-  }
-}
-
 /* ---------------- Tabs & top-level render ---------------- */
 
 function setActiveTab(tab){
@@ -1394,7 +1088,6 @@ function renderAll(){
 
   if (state.activeTab === 'summary'){
     renderKPIs(filtered.length ? filtered : Object.values(state.tasks));
-    renderSummaryText();
   } else if (state.activeTab === 'kanban'){
     renderKanbanSourceUI();
     if (state.kanbanSource === 'overall'){
@@ -1451,19 +1144,10 @@ document.getElementById('kanbanSourceToggle').addEventListener('click', (e)=>{
   renderAll();
 });
 document.getElementById('btnSyncBoard').addEventListener('click', ()=> syncSecondaryBoard(state.kanbanSource));
-document.getElementById('btnGenSummary').addEventListener('click', ()=> generateWeeklySummary(true));
-document.getElementById('chatSend').addEventListener('click', ()=> sendChat(document.getElementById('chatInput').value));
-document.getElementById('chatInput').addEventListener('keydown', (e)=>{ if (e.key==='Enter') sendChat(e.target.value); });
-document.querySelectorAll('.chip').forEach(chip=>{
-  chip.addEventListener('click', ()=> sendChat(chip.dataset.q));
-});
 
-(async function init(){
+(function init(){
   loadCache();
-  renderChatHistory();
   renderAll();
-  if (state.weeklySummary) renderSummaryText();
-  await syncStages();
 })();
 </script>
 </body>
