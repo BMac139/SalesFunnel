@@ -27,9 +27,9 @@ features can't exist in this architecture.
 
 ## Where to access the tool
 
-- **The published link** — open this to use the tool. (Add the actual
-  Artifact URL here once it's published.) This is always the most recent
-  redeploy.
+- **The published link** — https://claude.ai/code/artifact/40fa8167-cee9-4061-9098-66d0a13a8a21 —
+  open this to use the tool. This is always the most recent redeploy. It's
+  private by default; share it with teammates from the page's share menu.
 - **This repo** — where changes are made, reviewed, and version-controlled
   before being redeployed to the link above.
 
